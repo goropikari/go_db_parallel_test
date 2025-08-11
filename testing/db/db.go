@@ -90,13 +90,14 @@ func findGoModDir() string {
 func NewDB(t *testing.T, dsn string) *sql.DB {
 	var db *sql.DB
 	if os.Getenv("DISABLE_GO_TXDB") == "true" {
-		var err error
-		db, err = sql.Open("mysql", dsn)
+		rawdb, err := sql.Open("mysql", dsn)
 		if err != nil {
 			panic(err)
 		}
+		db = rawdb
 	} else {
-		db = sql.OpenDB(txdb.New("mysql", dsn))
+		rawdb := sql.OpenDB(txdb.New("mysql", dsn))
+		db = rawdb
 	}
 	t.Cleanup(func() {
 		db.Close()

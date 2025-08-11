@@ -1,15 +1,18 @@
 .PHONY: up
 up:
-	devcontainer up --workspace-folder .
+	devpod up . --ide none
+
+.PHONY: down
+down:
+	devpod delete .
 
 .PHONY: exec
 exec:
-	devcontainer exec --workspace-folder . bash
+	devpod ssh .
 
 .PHONY: tools
 tools:
 	go install -tags 'mysql' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3
-
 
 .PHONY: migrate
 migrate: tools
