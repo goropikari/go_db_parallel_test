@@ -2,7 +2,6 @@ package db_test
 
 import (
 	"context"
-	"fmt"
 	"testing"
 
 	"github.com/goropikari/go_db_parallel_test/domain1/db"
@@ -13,12 +12,6 @@ import (
 )
 
 func TestUserRepository_Save(t *testing.T) {
-	fmt.Println()
-	fmt.Println()
-	fmt.Println(dsn)
-	fmt.Println()
-	fmt.Println()
-
 	t.Run("Save/Get user", func(t *testing.T) {
 		// arrange
 		txdb := dummydb.NewTXDB(t, dsn)
