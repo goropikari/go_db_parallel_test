@@ -14,7 +14,7 @@ import (
 func TestUserRepository_Save(t *testing.T) {
 	t.Run("Save/Get user", func(t *testing.T) {
 		// arrange
-		txdb := dummydb.NewTXDB(t, dsn)
+		txdb := dummydb.NewDB(t, dsn)
 		repo := db.NewUserRepository(txdb)
 		user := &model.User{Name: "John Doe", Email: "foo@example.com"}
 
@@ -36,7 +36,7 @@ func TestUserRepository_Save(t *testing.T) {
 
 	t.Run("independent other subtest", func(t *testing.T) {
 		// arrange
-		txdb := dummydb.NewTXDB(t, dsn)
+		txdb := dummydb.NewDB(t, dsn)
 		repo := db.NewUserRepository(txdb)
 		user := &model.User{Name: "John Doe", Email: "foo@example.com"}
 
@@ -58,7 +58,7 @@ func TestUserRepository_Save(t *testing.T) {
 
 	t.Run("dup email", func(t *testing.T) {
 		// arrange
-		txdb := dummydb.NewTXDB(t, dsn)
+		txdb := dummydb.NewDB(t, dsn)
 		repo := db.NewUserRepository(txdb)
 		user := &model.User{Name: "John Doe", Email: "foo@example.com"}
 		_, err := repo.Save(context.Background(), user)

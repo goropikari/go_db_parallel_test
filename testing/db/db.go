@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -19,6 +20,25 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
+
+type realContainer struct {
+	testcontainers.Container
+}
+
+func (c realContainer) Terminate(ctx context.Context, opts ...testcontainers.TerminateOption) error {
+	return nil
+}
+
+func NewContainer(ctx context.Context) (testcontainers.Container, string) {
+	if os.Getenv("DISABLE_TEST_CONTAINERS") == "true" {
+		host := os.Getenv("MYSQL_HOST")
+		password := os.Getenv("MYSQL_ROOT_PASSWORD")
+		dbName := "go_db_parallel_test"
+		dsn := fmt.Sprintf("root:%s@tcp(%s:3306)/%s?parseTime=true", password, host, dbName)
+		return realContainer{}, dsn
+	}
+	return NewTestContainerDB(ctx)
+}
 
 func NewTestContainerDB(ctx context.Context) (testcontainers.Container, string) {
 	req := testcontainers.ContainerRequest{
@@ -67,8 +87,17 @@ func findGoModDir() string {
 	return filepath.Dir(goModPath)
 }
 
-func NewTXDB(t *testing.T, dsn string) *sql.DB {
-	db := sql.OpenDB(txdb.New("mysql", dsn))
+func NewDB(t *testing.T, dsn string) *sql.DB {
+	var db *sql.DB
+	if os.Getenv("DISABLE_GO_TXDB") == "true" {
+		var err error
+		db, err = sql.Open("mysql", dsn)
+		if err != nil {
+			panic(err)
+		}
+	} else {
+		db = sql.OpenDB(txdb.New("mysql", dsn))
+	}
 	t.Cleanup(func() {
 		db.Close()
 	})

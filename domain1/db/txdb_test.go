@@ -19,7 +19,7 @@ var (
 
 func TestMain(m *testing.M) {
 	ctx := context.Background()
-	mysqlContainer, dsn = dummydb.NewTestContainerDB(ctx)
+	mysqlContainer, dsn = dummydb.NewContainer(ctx)
 
 	code := m.Run()
 
