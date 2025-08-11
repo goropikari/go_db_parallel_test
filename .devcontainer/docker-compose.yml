@@ -1,0 +1,23 @@
+volumes:
+  mysql-data:
+
+services:
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+        - .env
+
+    volumes:
+      - ..:/workspaces/go_db_parallel_test:cached
+    command: sleep infinity
+
+  db:
+    image: public.ecr.aws/docker/library/mysql:9.4.0
+    restart: unless-stopped
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d 
+    env_file:
+      - .env
